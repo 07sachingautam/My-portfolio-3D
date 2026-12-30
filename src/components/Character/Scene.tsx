@@ -142,4 +142,68 @@ const Scene = () => {
             animations.hover(gltf, hoverDivRef.current);
           }
 
-          mixer = animations.m
+          mixer = animations.mixer;
+
+          const characterModel = gltf.scene;
+          loadedCharacter = characterModel;
+
+          scene.add(characterModel);
+
+          headBone = characterModel.getObjectByName("spine006") || null;
+          screenLight = characterModel.getObjectByName("screenlight") || null;
+
+          progress.loaded().then(() => {
+            if (!isActive) return;
+
+            setTimeout(() => {
+              if (!isActive) return;
+
+              light.turnOnLights();
+              animations.startIntro();
+            }, 2500);
+          });
+
+          window.addEventListener("resize", onResize);
+        })
+        .catch((error) => {
+          console.error("Unable to load the 3D model", error);
+          progress.clear();
+        });
+
+      return () => {
+        isActive = false;
+
+        clearTimeout(debounce);
+        cancelAnimationFrame(animationFrame);
+
+        scene.clear();
+        renderer.dispose();
+
+        loadedCharacter = null;
+
+        window.removeEventListener("resize", onResize);
+
+        if (canvasDiv.current) {
+          canvasDiv.current.removeChild(renderer.domElement);
+        }
+
+        if (landingDiv) {
+          document.removeEventListener("mousemove", onDocumentMouseMove);
+          landingDiv.removeEventListener("touchstart", onTouchStart);
+          landingDiv.removeEventListener("touchend", onTouchEnd);
+        }
+      };
+    }
+  }, []);
+
+  return (
+    <div className="character-container">
+      <div className="character-model" ref={canvasDiv}>
+        <div className="character-rim"></div>
+        <div className="character-hover" ref={hoverDivRef}></div>
+      </div>
+    </div>
+  );
+};
+
+export default Scene;
