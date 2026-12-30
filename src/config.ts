@@ -18,7 +18,7 @@ export const config = {
         {
             position: "B.Tech — Computer Science and Engineering",
             company: "Mangalayatan University, Uttar Pradesh",
-            period: "Currently in 2nd Year",
+            period: "Currently in 3rd Year",
             location: "Uttar Pradesh, India",
             description: "I am currently pursuing a Bachelor of Technology (B.Tech) in Computer Science and Engineering at Mangalayatan University, Uttar Pradesh.",
             responsibilities: [],
