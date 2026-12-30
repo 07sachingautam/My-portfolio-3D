@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import setCharacter from "./utils/character";
 import setLighting from "./utils/lighting";
@@ -19,16 +19,12 @@ const Scene = () => {
   const sceneRef = useRef(new THREE.Scene());
   const { setLoading } = useLoading();
 
-  const [character, setChar] = useState<THREE.Object3D | null>(null);
   useEffect(() => {
-    // React StrictMode intentionally runs an extra setup/cleanup cycle in
-    // development. Ignore any model load that finishes after this effect has
-    // been cleaned up, otherwise two async loads can add the same character.
     let isActive = true;
 
     if (canvasDiv.current) {
-      let rect = canvasDiv.current.getBoundingClientRect();
-      let container = { width: rect.width, height: rect.height };
+      const rect = canvasDiv.current.getBoundingClientRect();
+      const container = { width: rect.width, height: rect.height };
       const aspect = container.width / container.height;
       const scene = sceneRef.current;
 
@@ -37,6 +33,7 @@ const Scene = () => {
         antialias: window.devicePixelRatio < 2,
         powerPreference: "high-performance",
       });
+
       renderer.setSize(container.width, container.height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -57,50 +54,30 @@ const Scene = () => {
       const clock = new THREE.Clock();
 
       const light = setLighting(scene);
-      let progress = setProgress((value) => setLoading(value));
+      const progress = setProgress((value) => setLoading(value));
       const { loadCharacter } = setCharacter(renderer, scene, camera);
 
-      loadCharacter().then((gltf) => {
-        if (!isActive || !gltf) return;
-        if (gltf) {
-          const animations = setAnimations(gltf);
-          hoverDivRef.current && animations.hover(gltf, hoverDivRef.current);
-          mixer = animations.mixer;
-          let character = gltf.scene;
-          loadedCharacter = character;
-          setChar(character);
-          scene.add(character);
-          headBone = character.getObjectByName("spine006") || null;
-          screenLight = character.getObjectByName("screenlight") || null;
-          progress.loaded().then(() => {
-            setTimeout(() => {
-              light.turnOnLights();
-              animations.startIntro();
-            }, 2500);
-          });
-          window.addEventListener("resize", onResize);
-        }
-      }).catch((error) => {
-        console.error("Unable to load the 3D model", error);
-        progress.clear();
-      });
-
-      let mouse = { x: 0, y: 0 },
-        interpolation = { x: 0.1, y: 0.2 };
+      let mouse = { x: 0, y: 0 };
+      let interpolation = { x: 0.1, y: 0.2 };
 
       const onMouseMove = (event: MouseEvent) => {
         handleMouseMove(event, (x, y) => (mouse = { x, y }));
       };
+
       const onDocumentMouseMove = (event: MouseEvent) => onMouseMove(event);
+
       const onResize = () => {
         if (loadedCharacter) {
           handleResize(renderer, camera, canvasDiv, loadedCharacter);
         }
       };
+
       let debounce: number | undefined;
+
       const onTouchStart = (event: TouchEvent) => {
         const element = event.target as HTMLElement;
-        debounce = setTimeout(() => {
+
+        debounce = window.setTimeout(() => {
           element?.addEventListener("touchmove", (e: TouchEvent) =>
             handleTouchMove(e, (x, y) => (mouse = { x, y }))
           );
@@ -110,19 +87,27 @@ const Scene = () => {
       const onTouchEnd = () => {
         handleTouchEnd((x, y, interpolationX, interpolationY) => {
           mouse = { x, y };
-          interpolation = { x: interpolationX, y: interpolationY };
+          interpolation = {
+            x: interpolationX,
+            y: interpolationY,
+          };
         });
       };
 
       document.addEventListener("mousemove", onDocumentMouseMove);
+
       const landingDiv = document.getElementById("landingDiv");
+
       if (landingDiv) {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+
       let animationFrame = 0;
+
       const animate = () => {
         animationFrame = requestAnimationFrame(animate);
+
         if (headBone) {
           handleHeadRotation(
             headBone,
@@ -132,45 +117,29 @@ const Scene = () => {
             interpolation.y,
             THREE.MathUtils.lerp
           );
+
           light.setPointLight(screenLight);
         }
+
         const delta = clock.getDelta();
+
         if (mixer) {
           mixer.update(delta);
         }
+
         renderer.render(scene, camera);
       };
+
       animate();
-      return () => {
-        isActive = false;
-        clearTimeout(debounce);
-        cancelAnimationFrame(animationFrame);
-        scene.clear();
-        renderer.dispose();
-        loadedCharacter = null;
-        window.removeEventListener("resize", onResize);
-        if (canvasDiv.current) {
-          canvasDiv.current.removeChild(renderer.domElement);
-        }
-        if (landingDiv) {
-          document.removeEventListener("mousemove", onDocumentMouseMove);
-          landingDiv.removeEventListener("touchstart", onTouchStart);
-          landingDiv.removeEventListener("touchend", onTouchEnd);
-        }
-      };
-    }
-  }, []);
 
-  return (
-    <>
-      <div className="character-container">
-        <div className="character-model" ref={canvasDiv}>
-          <div className="character-rim"></div>
-          <div className="character-hover" ref={hoverDivRef}></div>
-        </div>
-      </div>
-    </>
-  );
-};
+      loadCharacter()
+        .then((gltf) => {
+          if (!isActive || !gltf) return;
 
-export default Scene;
+          const animations = setAnimations(gltf);
+
+          if (hoverDivRef.current) {
+            animations.hover(gltf, hoverDivRef.current);
+          }
+
+          mixer = animations.m
