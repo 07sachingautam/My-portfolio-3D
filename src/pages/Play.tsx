@@ -43,7 +43,7 @@ Profile:
 - Name: Sachin Gautam.
 - Location: Hathras, Uttar Pradesh, India.
 - Identity: Computer Science Engineering student, aspiring Full-Stack Developer and programmer.
-- Education: Bachelor of Technology (B.Tech), Computer Science and Engineering, Mangalayatan University, Uttar Pradesh. Currently in 2nd year.
+- Education: Bachelor of Technology (B.Tech), Computer Science and Engineering, Mangalayatan University, Uttar Pradesh. Currently in 3rd year.
 - About: Sachin enjoys learning how technology works and building things with code. He is interested in web development, programming and exploring new technologies. He learns through practical projects and is currently improving JavaScript and problem-solving skills while working towards becoming a Full-Stack Developer.
 - Programming languages: C, Java, Python and JavaScript.
 - Frontend: HTML5, CSS3, JavaScript, responsive web design and modern UI development.
